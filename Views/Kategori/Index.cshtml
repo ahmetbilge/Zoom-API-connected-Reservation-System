@@ -1,0 +1,226 @@
+﻿@model IEnumerable<reservation.Models.Kategori>
+
+<style>
+    body {
+        background: linear-gradient(to right, #f8f9fa, #e9ecef);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .main-card {
+        max-width: 800px;
+        margin: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        padding: 30px;
+    }
+
+    .kategori-btn-group .btn {
+        border-radius: 30px;
+        padding: 10px 20px;
+        margin: 5px;
+        transition: 0.3s;
+    }
+
+        .kategori-btn-group .btn:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+    .form-section {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    .form-label {
+        font-weight: 500;
+    }
+
+    h2, h4 {
+        color: #343a40;
+    }
+
+    .btn-primary {
+        padding: 10px 20px;
+        border-radius: 30px;
+    }
+
+    .calendar-placeholder {
+        height: 200px;
+        background-color: #e9ecef;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+    }
+</style>
+
+
+<div class="container mt-5 mb-5">
+    <div class="main-card">
+        <div class="text-center mb-4">
+            <h2>📅 Rezervasyon Sistemi</h2>
+            <p class="text-muted">Kategori seç ve tarih belirle, doluluk durumunu görüntüle.</p>
+        </div>
+
+        <!-- Kategoriler -->
+        <div class="text-center mb-4">
+            <h4>Kategoriler</h4>
+
+            <div class="d-flex justify-content-center align-items-center position-relative">
+                <!-- Sol Ok -->
+                <button class="btn btn-light me-2" onclick="scrollGroup(-1)">‹</button>
+
+                <!-- Kategori Grupları -->
+                <div class="overflow-hidden" style="width: 320px;">
+                    <!-- 3 buton x 100px -->
+                    @* <div id="kategoriSlider" class="d-flex transition" style="width: max-content;">
+                        @foreach(var kategori in ViewBag.kategori)
+                        {
+                            <button class="btn btn-outline-primary me-2" style="width: 100px;" >@kategori.KtgName</button>
+                        }
+                     
+                    </div>
+                </div>
+
+                     *@
+                    <div id="kategoriSlider" class="d-flex transition" style="width:max-content;">
+                        @foreach (var kategori in ViewBag.kategori)
+                        {
+                            <button class="btn btn-outline-primary me-2 kategori-btn" style="width: 100px;"
+                                    data-ktg="@kategori.KtgName">
+                                @kategori.KtgName
+                            </button>
+                        }
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Sağ Ok -->
+                <button class="btn btn-light ms-2" onclick="scrollGroup(1)">›</button>
+            </div>
+        </div>
+
+        <script>
+            const slider = document.getElementById("kategoriSlider");
+            const itemWidth = 108; // Buton genişliği + margin
+            const visibleCount = 3;
+            let currentIndex = 0;
+
+            function scrollGroup(direction) {
+                const totalItems = slider.children.length;
+                const maxIndex = Math.ceil(totalItems / visibleCount) - 1;
+
+                currentIndex += direction;
+                if (currentIndex < 0) currentIndex = 0;
+                if (currentIndex > maxIndex) currentIndex = maxIndex;
+
+                const scrollX = currentIndex * visibleCount * itemWidth;
+                slider.style.transform = `translateX(-${scrollX}px)`;
+            }
+        </script>
+
+        <style>
+            .transition {
+                transition: transform 0.5s ease;
+            }
+        </style>
+
+        <!-- Form -->
+        <div class="form-section mb-4">
+            <form method="post" action="/Randevu/Schedule">
+                <div class="mb-3">
+                    <label for="selectedDate" class="form-label">Tarih Seçiniz</label>
+                    <input type="date" class="form-control text-center" id="selectedDate" name="selectedDate" required>
+                </div>
+
+                <div class="mb-3">
+                    <div class="mb-3">
+                        <label for="kategori" class="form-label">Seçilen Kategori</label>
+                        <input type="text" class="form-control" id="kategori" name="kategori" readonly placeholder="Yukarından bir kategori seçiniz" />
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary " onclick="openModal(event)">Devam Et</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <form id="popupForm">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Bilgilerinizi Girin</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="ad" class="form-label">Ad</label>
+                                <input type="text" class="form-control" id="ad" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="soyad" class="form-label">Soyad</label>
+                                <input type="text" class="form-control" id="soyad" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="mail" class="form-label">Mail</label>
+                                <input type="email" class="form-control" id="mail" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                            <button type="submit" class="btn btn-primary">Onayla ve Devam Et</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Takvim Yeri (placeholder) -->
+        <div class="calendar-placeholder">
+            Takvim burada yer alacak
+
+
+        </div>
+    </div>
+</div>
+<script>
+    // Kategori seçimi
+            document.querySelectorAll('.kategori-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Önceki seçimi kaldır
+                    document.querySelectorAll('.kategori-btn').forEach(b => b.classList.remove('active'));
+
+                    // Yeni seçimi
+                    this.classList.add('active');
+
+                    // Form inputuna değer aktar
+                        document.getElementById('kategori').value = this.getAttribute('data-ktg');
+                });
+            });
+
+            // Modal açma
+
+            function openModal(event) {
+                event.preventDefault(); // Formun gönderilmesini engelle
+               
+                const date = document.getElementById("selectedDate").value;
+                const kategori = document.getElementById("kategori").value;
+
+                if (date && kategori) {
+                    document.querySelector('form').submit();
+                } else {
+                    alert("Lütfen tarih ve kategori seçiniz.");
+                }
+            }
+</script>
+
