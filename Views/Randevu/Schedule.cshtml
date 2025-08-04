@@ -1,7 +1,45 @@
 ﻿@{
     ViewBag.Title = "Saat Seçimi";
     var doluSaatler = (List<string>)ViewBag.DoluSaatler ?? new List<string>();
+    var egitimSuresi = (int)ViewBag.EgitimSuresi; // Eğitim süresi, saat cinsinden
 }
+
+<!-- YENİ EKLENEN STİLLER: Tablonun görünümü için -->
+<style>
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        .schedule-table th, .schedule-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        .schedule-table th {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+        }
+
+    .status-dolu {
+        background-color: #f8d7da;
+        color: #721c24;
+        font-weight: bold;
+    }
+
+    .status-bos {
+        background-color: #d4edda;
+        color: #155724;
+        font-weight: bold;
+    }
+</style>
 
 <div class="container mt-5 mb-5">
     <div class="main-card">
@@ -28,25 +66,64 @@
             <div class="alert alert-danger">@TempData["Error"]</div>
         }
 
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label">Başlangıç Saati</label>
-                <input type="time" class="form-control" id="startTime" required />
+        <!-- YENİ EKLENEN DOLULUK TABLOSU -->
+        <div class="mt-4">
+            <h4 class="text-center mb-3">Günlük Doluluk Durumu</h4>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Saat Aralığı</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int hour = 8; hour < 17; hour++)
+                    {
+                        string saatBasla = hour.ToString("00") + ":00";
+                        string saatBitis = (hour + 1).ToString("00") + ":00";
+                        string saatAraligi = $"{saatBasla} - {saatBitis}";
+
+                        if (doluSaatler.Contains(saatBasla))
+                        {
+                            <tr class="status-dolu">
+                                <td>@saatAraligi</td>
+                                <td>Dolu</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr class="status-bos">
+                                <td>@saatAraligi</td>
+                                <td>Boş</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- SAAT SEÇİM BÖLÜMÜ -->
+        <div class="row g-3 mt-4 align-items-end">
+            <div class="col-md-5">
+                <label for="startTime" class="form-label fw-bold">Başlangıç Saati Seçiniz</label>
+                <select class="form-select" id="startTime" required></select>
             </div>
 
-            <div class="col-md-4">
-                <label class="form-label">Bitiş Saati</label>
-                <input type="time" class="form-control" id="endTime" required />
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Hesaplanan Bitiş Saati</label>
+                <!-- Bitiş saati dropdown'ı yerine bu metin alanı geldi -->
+                <div id="calculatedEndTime" class="form-control-plaintext ps-2 fs-5">-</div>
             </div>
 
-            <div class="col-md-4 align-self-end">
+            <div class="col-md-2">
                 <button type="button" class="btn btn-primary w-100" onclick="openReservationModal()">Rezervasyon Yap</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal -->
+<!-- MODAL BÖLÜMÜ (Değişiklik yok) -->
 <div class="modal fade" id="reservationModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -57,12 +134,12 @@
                 </div>
                 <div class="modal-body">
                     <p><strong>Kategori:</strong> @ViewBag.Kategori</p>
-                    <p><strong>Tarih:</strong> @ViewBag.Tarih</p>
+                    <p><strong>Tarih:</strong> @ViewBag.Tarih</p> <!-- Görünen formatlı tarih -->
                     <p><strong>Başlangıç Saati:</strong> <span id="summaryStart">-</span></p>
                     <p><strong>Bitiş Saati:</strong> <span id="summaryEnd">-</span></p>
 
                     <input type="hidden" name="Kategori" value="@ViewBag.Kategori" />
-                    <input type="hidden" name="Tarih" value="@ViewBag.Tarih" />
+                    <input type="hidden" name="Tarih" value="@ViewBag.RawTarih" /> <!-- Gönderilen ham formatlı tarih -->
                     <input type="hidden" name="SaatBasla" id="hiddenStart" />
                     <input type="hidden" name="SaatBitis" id="hiddenEnd" />
 
@@ -74,6 +151,11 @@
                         <label>Soyad *</label>
                         <input type="text" name="Soyad" class="form-control" required />
                     </div>
+                    <div class="mb-3">
+                        <label>Email *</label>
+                        <input type="email" name="Email" class="form-control" required  placeholder="ornek@email.com"/>
+                        <distributed-cache class="form-text">Rezervasyon onayı için email adresinizi doğru giriniz.</distributed-cache>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
@@ -83,14 +165,69 @@
         </div>
     </div>
 </div>
+@* 
+<!-- JAVASCRIPT BÖLÜMÜ (Değişiklik yok, son hali) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+    const doluSaatler = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(doluSaatler));
+
+    $(document).ready(function () {
+        const startSelect = $('#startTime');
+
+        for (let hour = 8; hour <= 16; hour++) {
+            let hourText = hour.toString().padStart(2, '0') + ":00";
+            let option = new Option(hourText, hourText);
+            if (doluSaatler.includes(hourText)) {
+                option.disabled = true;
+                option.innerText += " (Dolu)";
+            }
+            startSelect.append(option);
+        }
+
+        startSelect.on('change', function () {
+            updateEndTimeOptions();
+        });
+
+        updateEndTimeOptions();
+    });
+
+    function updateEndTimeOptions() {
+        const startSelect = $('#startTime');
+        const endSelect = $('#endTime');
+        const selectedStartHourText = startSelect.val();
+
+        if (!selectedStartHourText) {
+            endSelect.empty().append(new Option("Önce başlangıç seçin", "")).prop('disabled', true);
+            return;
+        }
+
+        const selectedStartHour = parseInt(selectedStartHourText.split(':')[0]);
+        endSelect.empty();
+        endSelect.prop('disabled', false);
+
+        if (!isNaN(selectedStartHour)) {
+            for (let hour = selectedStartHour + 1; hour <= 17; hour++) {
+                let hourText = hour.toString().padStart(2, '0') + ":00";
+                if (doluSaatler.includes(hourText)) {
+                    break;
+                }
+                endSelect.append(new Option(hourText, hourText));
+            }
+        }
+
+        if (endSelect.find('option').length === 0) {
+            endSelect.append(new Option("Uygun saat yok", "")).prop('disabled', true);
+        }
+    }
+
     function openReservationModal() {
         const startTime = document.getElementById('startTime').value;
         const endTime = document.getElementById('endTime').value;
 
         if (!startTime || !endTime) {
-            alert("Lütfen başlangıç ve bitiş saatini seçiniz.");
+            alert("Lütfen geçerli bir başlangıç ve bitiş saati seçiniz.");
             return;
         }
 
@@ -101,7 +238,103 @@
 
         const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
         modal.show();
+    }
+</script> *@
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<script>
+    // Controller'dan gelen verileri alıyoruz. Bunlar zaten doğru geliyor.
+    const doluSaatler = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DoluSaatler));
+    const egitimSuresiSaat = @ViewBag.EgitimSuresi;
 
+    $(document).ready(function () {
+        const startSelect = $('#startTime');
+        const calismaBitisi = 17; // Mesai 17:00'de biter.
+
+        // Saat seçeneklerini 08:00'den 16:00'a kadar oluşturuyoruz.
+        for (let hour = 8; hour < calismaBitisi; hour++) {
+            let saatMetni = hour.toString().padStart(2, '0') + ":00";
+            let option = new Option(saatMetni, saatMetni);
+
+            let isSlotAvailable = true;
+            // Bu başlangıç saati seçilirse randevunun ne zaman biteceğini hesapla
+            let bitisSaati = hour + egitimSuresiSaat;
+
+            // 1. Kural: Randevu, mesai bitiş saatini (17:00) geçmemeli.
+            if (bitisSaati > calismaBitisi) {
+                isSlotAvailable = false;
+            } else {
+                // 2. Kural: Randevu, başka bir randevu ile çakışmamalı.
+                // *** DOĞRU DÖNGÜ BURASI ***
+                // Döngü, randevunun başladığı saatten (hour), biteceği saate (bitisSaati) KADAR döner.
+                // Örnek: 11:00'de başlayan 2 saatlik randevu (bitiş 13:00) için,
+                // döngü i=11 ve i=12 değerlerini kontrol eder.
+                for (let i = hour; i < bitisSaati; i++) {
+                    let kontrolEdilecekSaat = i.toString().padStart(2, '0') + ":00";
+                    if (doluSaatler.includes(kontrolEdilecekSaat)) {
+                        isSlotAvailable = false; // Çakışma bulundu!
+                        break; // Döngüden çık, daha fazla kontrol gereksiz.
+                    }
+                }
+            }
+
+            // Saat uygun değilse seçeneği devre dışı bırak ve bilgilendir.
+            if (!isSlotAvailable) {
+                option.disabled = true;
+                option.innerText += " (Uygun Değil)";
+            }
+
+            startSelect.append(option);
+        }
+
+        // Seçim değiştiğinde bitiş saatini hesaplayan fonksiyonu çağır.
+        startSelect.on('change', function () {
+            updateCalculatedEndTime();
+        });
+
+        // Sayfa ilk yüklendiğinde de bitiş saatini hesapla.
+        updateCalculatedEndTime();
+    });
+
+    // Arayüzde seçilen başlangıç saatine göre bitiş saatini gösterir.
+    function updateCalculatedEndTime() {
+        const startSelect = $('#startTime');
+        const selectedStartText = startSelect.val();
+        const calculatedEndDisplay = $('#calculatedEndTime');
+
+        if (!selectedStartText) {
+            calculatedEndDisplay.html("-");
+            return;
+        }
+
+        const selectedHour = parseInt(selectedStartText.split(':')[0]);
+        const endHour = selectedHour + egitimSuresiSaat;
+        const endHourText = endHour.toString().padStart(2, '0') + ":00";
+
+        calculatedEndDisplay.html(`<strong>${endHourText}</strong>`);
+    }
+
+    // Rezervasyon onayı için modal penceresini açar.
+    function openReservationModal() {
+        const startTime = $('#startTime').val();
+        if (!startTime) {
+            alert("Lütfen geçerli bir başlangıç saati seçiniz.");
+            return;
+        }
+
+        const startHour = parseInt(startTime.split(':')[0]);
+        const endHour = startHour + egitimSuresiSaat;
+        const endTime = endHour.toString().padStart(2, '0') + ":00";
+
+        // Modal içindeki özet bilgilerini doldur.
+        $('#summaryStart').text(startTime);
+        $('#summaryEnd').text(endTime);
+        $('#hiddenStart').val(startTime);
+        // hiddenEnd sunucuya gönderilmiyor ama burada hala kullanılabilir.
+        $('#hiddenEnd').val(endTime);
+
+        const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
+        modal.show();
     }
 </script>

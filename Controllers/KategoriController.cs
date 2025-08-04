@@ -7,13 +7,15 @@ using System.Linq;
 namespace reservation.Controllers
 {
     public class KategoriController : Controller
-    {// Constructor: Veritabanı bağlamını denetleyiciye enjekte eder.
+    {
+        // Constructor: Veritabanı bağlamını denetleyiciye enjekte eder.
         private readonly AppDbContext _context;
 
         public KategoriController(AppDbContext context)
         {
             _context = context;
         }
+
         // Ürünlerin listelendiği ana sayfa. Ürünleri Kategori bilgileriyle birlikte veritabanından alır.
         public IActionResult Index()
         {
@@ -22,12 +24,6 @@ namespace reservation.Controllers
             return View();
         }
 
-        [HttpPost]
-        public IActionResult Schedule(string kategori, string selectedDate)
-        {
-            return RedirectToAction("Index", "Randevu", new { kategori=kategori , selectedDate=selectedDate });
-          
-
-        }
+        
     }
 }

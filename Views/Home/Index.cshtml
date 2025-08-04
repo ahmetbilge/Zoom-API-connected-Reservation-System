@@ -219,4 +219,95 @@
 </script>
 
 *@
-Deneme
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<!-- Sayfaya özel stiller (ikonları ve kartları daha güzel göstermek için) -->
+<style>
+    .hero-section {
+        background: linear-gradient(to right, #f8f9fa, #e9ecef);
+        border-radius: 15px;
+        padding: 4rem 2rem;
+    }
+
+    .feature-icon {
+        font-size: 3rem; /* İkon boyutu büyür */
+        color: #0d6efd; /* Ana renk */
+    }
+
+    .step-card {
+        border: none;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .step-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+</style>
+
+<!-- Ana Karşılama Alanı (Hero Section) -->
+<div class="container mt-5">
+    <div class="hero-section text-center">
+        <h1 class="display-4 fw-bold">Randevu Sistemine Hoş Geldiniz</h1>
+        <p class="lead text-muted mt-3">Hizmetlerimiz için dilediğiniz zaman aralığını kontrol edip kolayca online randevu oluşturabilirsiniz.</p>
+        <hr class="my-4">
+        <p>Başlamak için aşağıdaki butonu kullanın.</p>
+        <a class="btn btn-primary btn-lg" href="@Url.Action("Index", "Kategori")" role="button">
+            <i class="bi bi-calendar-check-fill me-2"></i> <!-- İkon eklemek için -->
+            Randevu Almaya Başla
+        </a>
+    </div>
+
+    <!-- Nasıl Çalışır? Bölümü -->
+    <div class="row text-center mt-5 pt-4">
+        <div class="col-12 mb-4">
+            <h2 class="fw-light">3 Kolay Adımda Randevu</h2>
+        </div>
+
+        <!-- Adım 1: Kategori Seç -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 step-card">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-tags-fill"></i>
+                    </div>
+                    <h5 class="card-title">1. Kategori Seç</h5>
+                    <p class="card-text">İhtiyacınız olan hizmet kategorisini (Hemşire, Klinik vb.) seçerek başlayın.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adım 2: Tarih ve Saat Belirle -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 step-card">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                    </div>
+                    <h5 class="card-title">2. Tarih ve Saat Belirle</h5>
+                    <p class="card-text">Size uygun bir tarih seçin ve o güne ait müsait saat aralıklarını anında görüntüleyin.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adım 3: Onayla ve Bitir -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 step-card">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h5 class="card-title">3. Onayla ve Bitir</h5>
+                    <p class="card-text">Bilgilerinizi girerek randevunuzu saniyeler içinde kolayca onaylayın ve kaydedin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Not: İkonların çalışması için projenizde Bootstrap Icons kütüphanesinin yüklü olması gerekir.
+     Eğer yüklü değilse, _Layout.cshtml dosyanızın <head> etiketine şu satırı ekleyebilirsiniz:
+     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+-->

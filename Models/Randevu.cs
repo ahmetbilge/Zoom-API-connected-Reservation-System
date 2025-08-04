@@ -8,8 +8,13 @@ namespace reservation.Models
     {
        
         public int Id { get; set; }
-        public string Isim { get; set; }
-        public string SoyIsim { get; set; }
+        public string Isim { get; set; } = "";
+        public string SoyIsim { get; set; } = "";
+
+        [Required(ErrorMessage = "Email adresi gereklidir")]
+        [EmailAddress(ErrorMessage = "Geçerli bir email adresi giriniz")]
+        public string Email { get; set; } = "";
+
         public DateTime Tarih { get; set; }
         public TimeSpan SaatBaslangic { get; set; }
         public TimeSpan SaatBitis { get; set; }

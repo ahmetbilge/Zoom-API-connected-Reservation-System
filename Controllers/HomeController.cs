@@ -23,10 +23,9 @@ namespace reservation.Controllers
       */
         public IActionResult Index()
         {
-            var kategori = _context.Kategori.ToList();
-            ViewBag.kategori = kategori;
             
-            return View(kategori);
+            
+            return View();
         }
 
         public IActionResult Privacy()

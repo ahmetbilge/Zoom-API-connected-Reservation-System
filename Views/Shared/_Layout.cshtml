@@ -1,32 +1,40 @@
-﻿
-
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="tr">
 <head>
-
-    <meta charset="utf-8" />
+    <meta charset="utf-g" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - reservation</title>
+    <title>@ViewData["Title"] - Reservation</title>
+
+    <!-- Projenin kendi Bootstrap CSS'i  -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Bootstrap İkonları (Ana sayfadaki ikonlar için gerekli) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/reservation.styles.css" asp-append-version="true" />
-    
 </head>
 <body>
 
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-light border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand tx_logo" title="innoFERT"><img src="https://www.innofert.com/wp-content/uploads/2020/11/logo.png" alt="innoFERT"></a>
-                
-                <a class="navbar-brand fw-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">Reservation</a>
-             
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <!-- Marka/Logo -->
+                <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                    <img src="https://www.innofert.com/wp-content/uploads/2020/11/logo.png" alt="innoFERT" style="height: 40px;">
+                </a>
+                <span class="navbar-text fw-bold text-primary ms-2 fs-5">Reservation</span>
+                <!-- Hamburger Menü Butonu (DEĞİŞİKLİK BURADA) -->
+                <!-- data-bs-target bir ID'ye (#navbarContent) işaret ediyor -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <ul class="navbar-nav flex-grow-1">
+
+              
+                <!-- Linkler artık collapse ve navbar-collapse  div'in içinde -->
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Anasayfa</a>
                         </li>
@@ -34,38 +42,32 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Giriş Yap</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Kategori" asp-action="Index">Randevu Al</a>
-
+                            <a class="nav-link text-dark fw-bold" asp-area="" asp-controller="Kategori" asp-action="Index">Randevu Al</a>
                         </li>
                     </ul>
-                     </div>
+                </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
-    <style>
-        footer{
-            text-align: center;
-            
-        }
-    </style>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer text-muted text-center">
         <div class="container">
-            &copy; 2025 - reservation - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            © 2025 - Reservation - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Bootstrap JS -->
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+ 
+    <!-- Sadece gerekli ve doğru olan script'ler bırakıldı -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script> <!-- bundle.min.js olmalı -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

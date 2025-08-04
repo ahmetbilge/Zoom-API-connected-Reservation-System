@@ -1,4 +1,11 @@
 ﻿@model IEnumerable<reservation.Models.Kategori>
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<!-- Tema (opsiyonel) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <style>
     body {
@@ -136,7 +143,10 @@
             <form method="post" action="/Randevu/Schedule">
                 <div class="mb-3">
                     <label for="selectedDate" class="form-label">Tarih Seçiniz</label>
-                    <input type="date" class="form-control text-center" id="selectedDate" name="selectedDate" required>
+                 @*   <input type="date" class="form-control text-center" id="selectedDate" name="selectedDate" required> *@
+                     @* <input type="text" id="tarihInput" class="ozelTakvim" placeholder="Tarih seçiniz"> *@
+                    <input type="text" id="tarihInput" class="ozelTakvim" placeholder="Tarih seçiniz" name="selectedDate" required>
+
                 </div>
 
                 <div class="mb-3">
@@ -151,6 +161,7 @@
                 </div>
             </form>
         </div>
+       
         <!-- Modal -->
         <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
@@ -194,6 +205,34 @@
     </div>
 </div>
 <script>
+
+     
+        document.addEventListener("DOMContentLoaded", function () {
+        flatpickr("#tarihInput", {
+            dateFormat: "Y-m-d",
+            minDate: new Date().fp_incr(1), // yarından itibaren
+            maxDate: new Date().fp_incr(14), // 2 hafta
+            disable: [
+                function (date) {
+                    // Cumartesi (6) ve Pazar (0) günlerini devre dışı bırak
+                    return (date.getDay() === 0 || date.getDay() === 6);
+                }
+            ],
+            locale: {
+                firstDayOfWeek: 1, // Pazartesi başlasın
+                weekdays: {
+                    shorthand: ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'],
+                    longhand: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+                },
+                months: {
+                    shorthand: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+                    longhand: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+                }
+            }
+        });
+    });
+
+
     // Kategori seçimi
             document.querySelectorAll('.kategori-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
@@ -210,17 +249,17 @@
 
             // Modal açma
 
-            function openModal(event) {
-                event.preventDefault(); // Formun gönderilmesini engelle
-               
-                const date = document.getElementById("selectedDate").value;
-                const kategori = document.getElementById("kategori").value;
+                function openModal(event) {
+        event.preventDefault(); // Formun gönderilmesini engelle
 
-                if (date && kategori) {
-                    document.querySelector('form').submit();
-                } else {
-                    alert("Lütfen tarih ve kategori seçiniz.");
-                }
-            }
+        const date = document.getElementById("tarihInput").value; 
+        const kategori = document.getElementById("kategori").value;
+
+        if (date && kategori) {
+            document.querySelector('form').submit();
+        } else {
+            alert("Lütfen tarih ve kategori seçiniz.");
+        }
+    }
+
 </script>
-
