@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using reservation.Models;
+using reservatione.Models;
 using System.Diagnostics;
 using System.Linq;
 
-namespace reservation.Controllers
+namespace reservatione.Controllers
 {
     public class KategoriController : Controller
     {
@@ -26,4 +26,12 @@ namespace reservation.Controllers
 
         
     }
-}
+}/*
+ * Project Name: Zoom API-connected Reservation System
+ * Description: This project integrates with the Zoom API to create meeting invitations for appointments. It is designed to handle bookings from different time zones, making it suitable for both international and domestic users.
+ * Developer: Ahmet Bilge
+ * Contact: bgeahmet2@gmail.com
+ * Start Date: 01/07/2025
+ * End Date: 26/08/2025
+ * Version: 1.0
+ */

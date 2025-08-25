@@ -1,4 +1,4 @@
-namespace reservation.Models
+namespace reservatione.Models
 {
     public class ErrorViewModel
     {

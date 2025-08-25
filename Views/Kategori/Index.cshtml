@@ -1,265 +1,344 @@
-﻿@model IEnumerable<reservation.Models.Kategori>
-<!-- Flatpickr CSS -->
+﻿@model IEnumerable<reservatione.Models.Kategori>
+@{
+    ViewData["Title"] = "Randevu Oluştur";
+}
+
+<!-- Flatpickr ve SweetAlert2 için gerekli linkler -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<!-- Tema (opsiyonel) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
-
-<!-- Flatpickr JS -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Ana Sayfadan Gelen Tasarım Kodları -->
 <style>
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --light-bg: #f8f9fa;
+        --white: #ffffff;
+        --dark-text: #2c3e50;
+        --shadow-light: rgba(0, 0, 0, 0.08);
+        --shadow-medium: rgba(0, 0, 0, 0.15);
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #4a90e2 0%, #667eea 100%);
+    }
+
     body {
-        background: linear-gradient(to right, #f8f9fa, #e9ecef);
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    .main-card {
-        max-width: 800px;
-        margin: auto;
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        padding: 30px;
+    /* Hero Section */
+    .hero-section {
+        background: var(--gradient-primary);
+        border-radius: 25px;
+        padding: 4rem 3rem;
+        color: var(--white);
+        margin-bottom: 3rem;
+        box-shadow: 0 20px 60px var(--shadow-medium);
     }
 
-    .kategori-btn-group .btn {
-        border-radius: 30px;
-        padding: 10px 20px;
-        margin: 5px;
-        transition: 0.3s;
-    }
-
-        .kategori-btn-group .btn:hover {
-            background-color: #0d6efd;
-            color: white;
+        .hero-section h1 {
+            font-weight: 700;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
 
-    .form-section {
-        background-color: #f8f9fa;
-        padding: 20px;
-        border-radius: 10px;
+    /* Section Titles */
+    .section-title {
+        color: var(--dark-text);
+        font-weight: 300;
+        margin-bottom: 3.5rem;
+        position: relative;
+        font-size: 2.5rem;
     }
 
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-secondary);
+            border-radius: 2px;
+        }
+
+    /* Kart Tasarımları */
+    .step-card {
+        border: none;
+        border-radius: 20px;
+        background: var(--white);
+        box-shadow: 0 8px 30px var(--shadow-light);
+        overflow: hidden;
+        position: relative;
+        padding: 2.5rem;
+    }
+
+    .step-number {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-secondary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-weight: 700;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px var(--shadow-medium);
+    }
+
+    .card-title-custom {
+        color: var(--dark-text);
+        font-weight: 600;
+        font-size: 1.5rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    /* Kategori Slider Stilleri */
+    .kategori-slider-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    .kategori-slider-container {
+        overflow: hidden;
+        width: 324px; /* 3 buton x (100px + 8px margin) */
+    }
+
+    #kategoriSlider {
+        display: flex;
+        transition: transform 0.5s ease;
+        width: max-content;
+    }
+
+    .kategori-btn {
+        width: 100px;
+        border-radius: 50px;
+        font-weight: 500;
+        margin: 0 4px;
+    }
+
+    .slider-arrow {
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        background-color: var(--light-bg);
+        border: 1px solid #ddd;
+    }
+
+    /* Form Stilleri */
     .form-label {
         font-weight: 500;
     }
 
-    h2, h4 {
-        color: #343a40;
+    .ozelTakvim {
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+        padding: .375rem .75rem;
+        width: 100%;
     }
 
-    .btn-primary {
-        padding: 10px 20px;
-        border-radius: 30px;
+    .btn-action {
+        background: var(--gradient-secondary);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
     }
 
-    .calendar-placeholder {
-        height: 200px;
-        background-color: #e9ecef;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #6c757d;
-    }
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
 </style>
 
+<div class="container mt-4 mb-5">
+    <!-- Sayfa Başı (Hero) -->
+    <div class="hero-section text-center">
+        <h1 class="display-5">Randevu Oluştur</h1>
+        <p class="lead" style="opacity: 0.9;">Lütfen aşağıdaki adımları takip ederek randevunuzu kolayca oluşturun.</p>
+    </div>
 
-<div class="container mt-5 mb-5">
-    <div class="main-card">
-        <div class="text-center mb-4">
-            <h2>📅 Rezervasyon Sistemi</h2>
-            <p class="text-muted">Kategori seç ve tarih belirle, doluluk durumunu görüntüle.</p>
-        </div>
+    <!-- Adımlar -->
+    <form id="scheduleForm" method="post" action="/Randevu/Schedule">
+        <div class="row g-4 justify-content-center">
 
-        <!-- Kategoriler -->
-        <div class="text-center mb-4">
-            <h4>Kategoriler</h4>
+            <!-- 1. Adım: Kategori Seçimi Kartı -->
+            <div class="col-lg-7">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h5 class="card-title-custom">Kategori Seçiniz</h5>
 
-            <div class="d-flex justify-content-center align-items-center position-relative">
-                <!-- Sol Ok -->
-                <button class="btn btn-light me-2" onclick="scrollGroup(-1)">‹</button>
-
-                <!-- Kategori Grupları -->
-                <div class="overflow-hidden" style="width: 320px;">
-                    <!-- 3 buton x 100px -->
-                    @* <div id="kategoriSlider" class="d-flex transition" style="width: max-content;">
-                        @foreach(var kategori in ViewBag.kategori)
-                        {
-                            <button class="btn btn-outline-primary me-2" style="width: 100px;" >@kategori.KtgName</button>
-                        }
-                     
+                    <div class="kategori-slider-wrapper">
+                        <button class="btn slider-arrow me-2" type="button" onclick="scrollGroup(-1)">‹</button>
+                        <div class="kategori-slider-container">
+                            <div id="kategoriSlider">
+                                @foreach (var kategori in ViewBag.kategori)
+                                {
+                                    <button class="btn btn-outline-primary kategori-btn" type="button"
+                                            data-ktg="@kategori.KtgName"
+                                            data-sure="@kategori.SureSaat">
+                                        @kategori.KtgName
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        <button class="btn slider-arrow ms-2" type="button" onclick="scrollGroup(1)">›</button>
                     </div>
                 </div>
-
-                     *@
-                    <div id="kategoriSlider" class="d-flex transition" style="width:max-content;">
-                        @foreach (var kategori in ViewBag.kategori)
-                        {
-                            <button class="btn btn-outline-primary me-2 kategori-btn" style="width: 100px;"
-                                    data-ktg="@kategori.KtgName">
-                                @kategori.KtgName
-                            </button>
-                        }
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Sağ Ok -->
-                <button class="btn btn-light ms-2" onclick="scrollGroup(1)">›</button>
             </div>
-        </div>
 
-        <script>
-            const slider = document.getElementById("kategoriSlider");
-            const itemWidth = 108; // Buton genişliği + margin
-            const visibleCount = 3;
-            let currentIndex = 0;
+            <!-- 2. Adım: Tarih Seçimi Kartı -->
+            <div class="col-lg-7">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h5 class="card-title-custom">Tarih Belirleyiniz</h5>
 
-            function scrollGroup(direction) {
-                const totalItems = slider.children.length;
-                const maxIndex = Math.ceil(totalItems / visibleCount) - 1;
-
-                currentIndex += direction;
-                if (currentIndex < 0) currentIndex = 0;
-                if (currentIndex > maxIndex) currentIndex = maxIndex;
-
-                const scrollX = currentIndex * visibleCount * itemWidth;
-                slider.style.transform = `translateX(-${scrollX}px)`;
-            }
-        </script>
-
-        <style>
-            .transition {
-                transition: transform 0.5s ease;
-            }
-        </style>
-
-        <!-- Form -->
-        <div class="form-section mb-4">
-            <form method="post" action="/Randevu/Schedule">
-                <div class="mb-3">
-                    <label for="selectedDate" class="form-label">Tarih Seçiniz</label>
-                 @*   <input type="date" class="form-control text-center" id="selectedDate" name="selectedDate" required> *@
-                     @* <input type="text" id="tarihInput" class="ozelTakvim" placeholder="Tarih seçiniz"> *@
-                    <input type="text" id="tarihInput" class="ozelTakvim" placeholder="Tarih seçiniz" name="selectedDate" required>
-
-                </div>
-
-                <div class="mb-3">
                     <div class="mb-3">
                         <label for="kategori" class="form-label">Seçilen Kategori</label>
-                        <input type="text" class="form-control" id="kategori" name="kategori" readonly placeholder="Yukarından bir kategori seçiniz" />
+                        <input type="text" class="form-control" id="kategori" name="kategori" readonly placeholder="Lütfen yukarıdan bir kategori seçiniz." />
+                        <input type="hidden" id="kategoriSure" name="kategoriSure" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tarihInput" class="form-label">Tarih Seçiniz</label>
+                        <input type="text" id="tarihInput" class="form-control" placeholder="Lütfen bir tarih seçiniz" name="selectedDate" required>
                     </div>
                 </div>
+            </div>
 
-                <div class="text-end">
-                    <button type="submit" class="btn btn-primary " onclick="openModal(event)">Devam Et</button>
-                </div>
-            </form>
-        </div>
-       
-        <!-- Modal -->
-        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <form id="popupForm">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Bilgilerinizi Girin</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label for="ad" class="form-label">Ad</label>
-                                <input type="text" class="form-control" id="ad" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="soyad" class="form-label">Soyad</label>
-                                <input type="text" class="form-control" id="soyad" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="mail" class="form-label">Mail</label>
-                                <input type="email" class="form-control" id="mail" required>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
-                            <button type="submit" class="btn btn-primary">Onayla ve Devam Et</button>
-                        </div>
-                    </form>
-                </div>
+            <!-- Onay Butonu -->
+            <div class="col-lg-7 text-center mt-4">
+                <button type="button" class="btn btn-action" onclick="checkAvailabilityAndProceed()">
+                    <i class="bi bi-arrow-right-circle-fill me-2"></i>
+                    Müsaitliği Kontrol Et ve Devam Et
+                </button>
             </div>
         </div>
-
-        <!-- Takvim Yeri (placeholder) -->
-        <div class="calendar-placeholder">
-            Takvim burada yer alacak
-
-
-        </div>
-    </div>
+    </form>
 </div>
-<script>
+@* 
+/*
+ * Project Name: Zoom API-connected Reservation System
+ * Description: This project integrates with the Zoom API to create meeting invitations for appointments. It is designed to handle bookings from different time zones, making it suitable for both international and domestic users.
+ * Developer: Ahmet Bilge
+ * Contact: bgeahmet2@gmail.com
+ * Start Date: 01/07/2025
+ * End Date: 26/08/2025
+ * Version: 1.0
+ */
+ *@
 
-     
-        document.addEventListener("DOMContentLoaded", function () {
+<script>
+    // Kategori Slider Fonksiyonu
+    const slider = document.getElementById("kategoriSlider");
+    const itemWidth = 108; // Buton genişliği (100px) + margin (8px)
+    const visibleCount = 3;
+    let currentIndex = 0;
+
+    function scrollGroup(direction) {
+        const totalItems = slider.children.length;
+        const maxIndex = Math.ceil(totalItems / visibleCount) - 1;
+
+        currentIndex += direction;
+        if (currentIndex < 0) currentIndex = 0;
+        if (currentIndex > maxIndex) currentIndex = maxIndex;
+
+        const scrollX = currentIndex * visibleCount * itemWidth;
+        slider.style.transform = `translateX(-${scrollX}px)`;
+    }
+
+    // Flatpickr ve Kategori Buton Olayları
+    document.addEventListener("DOMContentLoaded", function () {
         flatpickr("#tarihInput", {
             dateFormat: "Y-m-d",
-            minDate: new Date().fp_incr(1), // yarından itibaren
-            maxDate: new Date().fp_incr(14), // 2 hafta
-            disable: [
-                function (date) {
-                    // Cumartesi (6) ve Pazar (0) günlerini devre dışı bırak
-                    return (date.getDay() === 0 || date.getDay() === 6);
-                }
-            ],
+            minDate: new Date().fp_incr(1),
+            maxDate: new Date().fp_incr(14),
+            disable: [function (date) { return (date.getDay() === 0 || date.getDay() === 6); }],
             locale: {
-                firstDayOfWeek: 1, // Pazartesi başlasın
-                weekdays: {
-                    shorthand: ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'],
-                    longhand: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
-                },
-                months: {
-                    shorthand: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
-                    longhand: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
-                }
+                firstDayOfWeek: 1,
+                weekdays: { shorthand: ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'], longhand: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], },
+                months: { shorthand: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], longhand: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], }
             }
         });
     });
 
-
-    // Kategori seçimi
-            document.querySelectorAll('.kategori-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    // Önceki seçimi kaldır
-                    document.querySelectorAll('.kategori-btn').forEach(b => b.classList.remove('active'));
-
-                    // Yeni seçimi
-                    this.classList.add('active');
-
-                    // Form inputuna değer aktar
-                        document.getElementById('kategori').value = this.getAttribute('data-ktg');
-                });
+    document.querySelectorAll('.kategori-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            // Aktif buton stilini ayarla
+            document.querySelectorAll('.kategori-btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline-primary');
             });
+            this.classList.remove('btn-outline-primary');
+            this.classList.add('btn-primary');
 
-            // Modal açma
+            // Değerleri inputlara ata
+            const isim = this.getAttribute('data-ktg');
+            const sure = this.getAttribute('data-sure');
+            document.getElementById('kategori').value = isim;
+            document.getElementById('kategoriSure').value = sure;
+        });
+    });
 
-                function openModal(event) {
-        event.preventDefault(); // Formun gönderilmesini engelle
+    // Müsaitlik Kontrol Fonksiyonu (SweetAlert ile)
+    async function checkAvailabilityAndProceed() {
+        const dateInput = document.getElementById("tarihInput");
+        const kategoriInput = document.getElementById("kategori");
+        const sureInput = document.getElementById("kategoriSure");
+        const form = document.getElementById('scheduleForm');
 
-        const date = document.getElementById("tarihInput").value; 
-        const kategori = document.getElementById("kategori").value;
+        if (!dateInput.value || !kategoriInput.value || !sureInput.value) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Eksik Bilgi',
+                text: 'Lütfen devam etmeden önce hem kategori hem de tarih seçiniz.',
+                confirmButtonText: 'Tamam'
+            });
+            return;
+        }
 
-        if (date && kategori) {
-            document.querySelector('form').submit();
-        } else {
-            alert("Lütfen tarih ve kategori seçiniz.");
+        const selectedDate = dateInput.value;
+        const sureSaat = sureInput.value;
+
+        try {
+            const response = await fetch(`/Randevu/MusaitlikKontrolEt?selectedDate=${selectedDate}&sureSaat=${sureSaat}`);
+            if (!response.ok) {
+                throw new Error('Sunucuyla iletişim kurulamadı. Lütfen daha sonra tekrar deneyin.');
+            }
+            const result = await response.json();
+            if (result.success) {
+                form.submit();
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Uygun Rezervasyon Bulunamadı',
+                    text: result.message,
+                    confirmButtonText: 'Tamam'
+                });
+            }
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Beklenmedik Bir Hata',
+                text: error.message,
+                confirmButtonText: 'Tamam'
+            });
         }
     }
-
 </script>
+
+
